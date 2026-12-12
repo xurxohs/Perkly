@@ -16,7 +16,7 @@ struct ProfileView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(user.displayName ?? "Пользователь Perkly").font(.headline)
                         if let email = user.email {
-                            Text(email).foregroundStyle(Color.perklyTextSecondary)
+                            Text(email).foregroundStyle(NowColor.textSecondary)
                         }
                     }
                     Button("Выйти", role: .destructive) { auth.logout() }
@@ -42,7 +42,7 @@ struct ProfileView: View {
                     .autocorrectionDisabled()
                 Text("Сейчас: \(Constants.apiBaseURL)")
                     .font(.footnote)
-                    .foregroundStyle(Color.perklyTextSecondary)
+                    .foregroundStyle(NowColor.textSecondary)
                 if !serverOverride.isEmpty {
                     Button("Вернуть perkly.uz") { serverOverride = "" }
                 }
@@ -55,7 +55,7 @@ struct ProfileView: View {
 
             Section {
                 Text("Город: Ташкент")
-                    .foregroundStyle(Color.perklyTextSecondary)
+                    .foregroundStyle(NowColor.textSecondary)
             } footer: {
                 Text("Perkly Now · версия 0.1")
             }

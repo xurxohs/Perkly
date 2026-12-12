@@ -13,29 +13,10 @@ struct MomentDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: PerklyDesign.Spacing.md) {
-                AsyncImage(url: RemoteImageURL.url(from: item.imageUrl)) { phase in
-                    if let image = phase.image {
-                        image.resizable().scaledToFill()
-                    } else {
-                        Color.primaryGradient.opacity(0.35)
-                    }
-                }
-                .frame(height: 320)
-                .frame(maxWidth: .infinity)
-                .clipped()
+            VStack(alignment: .leading, spacing: PerklyDesign.Spacing.lg) {
+                hero
 
                 VStack(alignment: .leading, spacing: PerklyDesign.Spacing.sm) {
-                    if let timing = item.timing {
-                        Text(timing.badge(now: .now))
-                            .font(.caption.bold())
-                            .foregroundStyle(timing.isLive(at: .now) ? Color.perklyRed : Color.perklyPurple)
-                    }
-                    Text(item.title).font(.title2.bold())
-                    if let subtitle = item.subtitle, !subtitle.isEmpty {
-                        Text(subtitle).foregroundStyle(Color.perklyTextSecondary)
-                    }
-
                     if let timing = item.timing {
                         infoRow(icon: "calendar", text: Self.timeText(timing))
                     }
@@ -44,80 +25,121 @@ struct MomentDetailView: View {
                         infoRow(icon: "mappin.and.ellipse", text: place.joined(separator: ", "))
                     }
                     if let distance = item.distanceMeters {
-                        infoRow(icon: "figure.walk", text: MomentCard.format(distance: distance))
+                        infoRow(icon: "figure.walk", text: "\(MomentCard.format(distance: distance)) от вас")
                     }
                     if let price = item.priceText, !price.isEmpty {
                         infoRow(icon: item.kind == .deal ? "percent" : "ticket", text: price)
                     }
-
-                    Text(item.description)
-                        .padding(.top, PerklyDesign.Spacing.xs)
-
-                    actions
                 }
+                .padding(PerklyDesign.Spacing.md)
+                .background(NowColor.surface, in: RoundedRectangle(cornerRadius: PerklyDesign.Radius.card, style: .continuous))
                 .padding(.horizontal, PerklyDesign.Spacing.md)
+
+                Text(item.description)
+                    .font(.body)
+                    .foregroundStyle(NowColor.textPrimary)
+                    .padding(.horizontal, PerklyDesign.Spacing.md)
+
+                if let cta = item.ctaUrl, let url = URL(string: cta) {
+                    Link(destination: url) {
+                        Label(item.ctaText ?? "Подробнее у организатора", systemImage: "arrow.up.right")
+                    }
+                    .font(.headline)
+                    .tint(NowColor.accent)
+                    .padding(.horizontal, PerklyDesign.Spacing.md)
+                }
             }
             .padding(.bottom, PerklyDesign.Spacing.xxl)
         }
-        .background(Color.perklyDark.ignoresSafeArea())
+        .ignoresSafeArea(edges: .top)
+        .background(NowColor.background.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom) { actionBar }
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                ShareLink(item: shareURL) { Image(systemName: "square.and.arrow.up") }
+                ShareLink(item: shareURL) {
+                    Image(systemName: "square.and.arrow.up")
+                        .accessibilityLabel("Поделиться")
+                }
             }
         }
         .sheet(isPresented: $showLogin) { LoginView() }
         .task(id: auth.isAuthenticated) { await refreshSaved() }
     }
 
-    private var actions: some View {
-        VStack(spacing: PerklyDesign.Spacing.sm) {
+    private var hero: some View {
+        MomentImage(url: item.imageUrl)
+            .frame(height: 380)
+            .overlay(NowColor.imageScrim)
+            .overlay(alignment: .bottomLeading) {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 6) {
+                        if let badge = item.timeBadge(now: .now) { NowBadge(style: badge) }
+                        if item.kind == .deal { NowBadge(style: .deal(item.priceText ?? "Скидка")) }
+                        if item.isFeatured { NowBadge(style: .featured) }
+                    }
+                    Text(item.title)
+                        .font(NowFont.display)
+                        .foregroundStyle(.white)
+                        .lineLimit(3)
+                        .minimumScaleFactor(0.7)
+                    if let subtitle = item.subtitle, !subtitle.isEmpty {
+                        Text(subtitle)
+                            .font(.headline)
+                            .foregroundStyle(.white.opacity(0.85))
+                    }
+                }
+                .padding(PerklyDesign.Spacing.md)
+            }
+            .clipped()
+    }
+
+    /// Нижняя панель действий: всегда под пальцем, над home indicator.
+    private var actionBar: some View {
+        HStack(spacing: PerklyDesign.Spacing.sm) {
             if item.kind == .event {
                 Button {
                     Task { await toggleSave() }
                 } label: {
                     Label(isSaved ? "В плане" : "Добавить в план", systemImage: isSaved ? "bookmark.fill" : "bookmark")
-                        .frame(maxWidth: .infinity)
+                        .frame(maxWidth: .infinity, minHeight: NowComponent.CTA.height)
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .buttonStyle(NowPrimaryButtonStyle())
                 .disabled(isSaving)
             } else {
                 Link(destination: perklyOfferURL) {
-                    Label(item.ctaText ?? "Забрать скидку в Perkly", systemImage: "ticket")
-                        .frame(maxWidth: .infinity)
+                    Label(item.ctaText ?? "Забрать скидку", systemImage: "ticket")
+                        .frame(maxWidth: .infinity, minHeight: NowComponent.CTA.height)
                 }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+                .buttonStyle(NowPrimaryButtonStyle())
             }
 
             if item.latitude != nil, item.longitude != nil {
                 Button {
                     openRoute()
                 } label: {
-                    Label("Маршрут", systemImage: "arrow.triangle.turn.up.right.diamond")
-                        .frame(maxWidth: .infinity)
+                    Image(systemName: "arrow.triangle.turn.up.right.diamond.fill")
+                        .font(.title3)
+                        .frame(width: NowComponent.CTA.height, height: NowComponent.CTA.height)
+                        .background(NowColor.route, in: RoundedRectangle(cornerRadius: NowComponent.CTA.radius, style: .continuous))
+                        .foregroundStyle(.white)
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
-            }
-
-            if let cta = item.ctaUrl, let url = URL(string: cta) {
-                Link(destination: url) {
-                    Label(item.ctaText ?? "Подробнее", systemImage: "arrow.up.right")
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.bordered)
-                .controlSize(.large)
+                .accessibilityLabel("Маршрут")
             }
         }
-        .padding(.top, PerklyDesign.Spacing.sm)
+        .padding(.horizontal, PerklyDesign.Spacing.md)
+        .padding(.vertical, PerklyDesign.Spacing.sm)
+        .background(.ultraThinMaterial)
     }
 
     private func infoRow(icon: String, text: String) -> some View {
-        Label(text, systemImage: icon)
-            .font(.subheadline)
-            .foregroundStyle(Color.perklyTextSecondary)
+        Label {
+            Text(text).foregroundStyle(NowColor.textPrimary)
+        } icon: {
+            Image(systemName: icon).foregroundStyle(NowColor.accent)
+        }
+        .font(.subheadline)
     }
 
     private static func timeText(_ timing: MomentTiming) -> String {
