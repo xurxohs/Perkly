@@ -3,7 +3,7 @@ import SwiftUI
 
 struct PlanView: View {
     @EnvironmentObject private var auth: AuthViewModel
-    @State private var events: [Event] = []
+    @State private var items: [MomentItem] = []
     @State private var isLoading = false
     @State private var showLogin = false
 
@@ -18,20 +18,20 @@ struct PlanView: View {
                     Button("Войти") { showLogin = true }
                         .buttonStyle(.borderedProminent)
                 }
-            } else if isLoading && events.isEmpty {
+            } else if isLoading && items.isEmpty {
                 ProgressView()
-            } else if events.isEmpty {
+            } else if items.isEmpty {
                 ContentUnavailableView(
                     "План пуст",
                     systemImage: "bookmark",
                     description: Text("Нажмите «Добавить в план» на карточке события.")
                 )
             } else {
-                List(events) { event in
-                    NavigationLink(value: event.id) {
+                List(items) { item in
+                    NavigationLink(value: item.id) {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(event.title).font(.headline)
-                            Text(event.timing?.badge(now: .now) ?? event.shortDisplayDate)
+                            Text(item.title).font(.headline)
+                            Text(item.timing?.badge(now: .now) ?? "")
                                 .font(.subheadline)
                                 .foregroundStyle(Color.perklyTextSecondary)
                         }
@@ -42,8 +42,8 @@ struct PlanView: View {
         }
         .navigationTitle("Мой план")
         .navigationDestination(for: String.self) { id in
-            if let event = events.first(where: { $0.id == id }) {
-                MomentDetailView(event: event)
+            if let item = items.first(where: { $0.id == id }) {
+                MomentDetailView(item: item)
             }
         }
         .sheet(isPresented: $showLogin) { LoginView() }
@@ -52,7 +52,7 @@ struct PlanView: View {
 
     private func load() async {
         guard auth.isAuthenticated else {
-            events = []
+            items = []
             return
         }
         isLoading = true
@@ -66,7 +66,8 @@ struct PlanView: View {
             }
         }
         let now = Date()
-        events = loaded
+        items = loaded
+            .compactMap(MomentItem.init(event:))
             .filter { !($0.timing?.isOver(at: now) ?? false) }
             .sorted { ($0.timing?.start ?? .distantFuture) < ($1.timing?.start ?? .distantFuture) }
     }

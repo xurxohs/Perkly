@@ -19,12 +19,15 @@ open NowApp.xcodeproj
 
 - `NowApp/App/` — точка входа и вкладки.
 - `NowApp/Core/` — сеть, Keychain, цвета, хаптика, локализация. Большая часть скопирована из Perkly iOS без изменений, в шапке каждого файла это отмечено.
-- `NowApp/Models/` — `Event` (копия из Perkly) и `Moment` (время «идёт сейчас», окна «Сейчас / Сегодня / Вечером / Выходные»).
-- `NowApp/Services/` — `EventsService` (копия), упрощённый `AuthService`, `NowLocationProvider`.
+- `NowApp/Models/` — `MomentItem` (ответ `GET /moments`), `Moment` (окна «Сейчас / Сегодня / Вечером / Выходные» и подписи времени), `Event` (копия из Perkly, для «Моего плана»).
+- `NowApp/Services/` — `MomentsService` (`GET /moments`), `EventsService` (копия), упрощённый `AuthService`, `NowLocationProvider`.
 - `NowApp/Features/` — экраны: вход, лента «Сейчас», карта, «Мой план», профиль.
 
-## Что дальше (этап 2)
+## Данные
 
-- Эндпоинт `GET /moments` на backend: события, Topka-посты и активные офферы с адресом в одном формате, фильтр по времени и радиусу. Пока лента берёт `GET /events` и фильтрует по времени на клиенте.
+Лента и карта берут `GET /moments` (backend, модуль `src/moments`): события Perkly, Topka-посты, события парсера и активные офферы с координатами. Окна времени считаются по Ташкенту (UTC+5).
+
+## Что дальше
+
 - Своя иконка и цветовая схема, чтобы приложение не выглядело копией Perkly (правило App Store 4.3).
 - Вынести общий код с Perkly в Swift Package.

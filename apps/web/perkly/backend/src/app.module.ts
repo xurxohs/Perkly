@@ -22,6 +22,7 @@ import { PaymentsModule } from './payments/payments.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { SquadsModule } from './squads/squads.module';
 import { EventsModule } from './events/events.module';
+import { MomentsModule } from './moments/moments.module';
 import { PartnerModule } from './partner/partner.module';
 import { WalletModule } from './wallet/wallet.module';
 import { HomeModule } from './home/home.module';
@@ -74,6 +75,7 @@ import { CatalogBannersModule } from './catalog-banners/catalog-banners.module';
     AnalyticsModule,
     SquadsModule,
     EventsModule,
+    MomentsModule,
     PartnerModule,
     WalletModule,
     HomeModule,

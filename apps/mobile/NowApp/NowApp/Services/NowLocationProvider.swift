@@ -32,11 +32,6 @@ final class NowLocationProvider: NSObject, ObservableObject, CLLocationManagerDe
         }
     }
 
-    func distance(to event: Event) -> CLLocationDistance? {
-        guard let location, let lat = event.latitude, let lng = event.longitude else { return nil }
-        return location.distance(from: CLLocation(latitude: lat, longitude: lng))
-    }
-
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         let status = manager.authorizationStatus
         Task { @MainActor in
