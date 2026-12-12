@@ -14,7 +14,7 @@ struct NowApp: App {
                 .environmentObject(appearance)
                 .environment(\.locale, appearance.language.locale)
                 .preferredColorScheme(appearance.theme.colorScheme)
-                .tint(.perklyPurple)
+                .tint(NowColor.accent)
                 .task { await auth.restoreSession() }
         }
     }

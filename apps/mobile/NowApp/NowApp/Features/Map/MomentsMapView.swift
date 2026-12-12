@@ -27,7 +27,7 @@ struct MomentsMapView: View {
                         systemImage: item.kind == .deal ? "percent" : (live ? "flame.fill" : "sparkles"),
                         coordinate: CLLocationCoordinate2D(latitude: lat, longitude: lng)
                     )
-                    .tint(item.kind == .deal ? Color.perklyGreen : (live ? Color.perklyRed : Color.perklyPurple))
+                    .tint(item.kind == .deal ? NowColor.deal : (live ? NowColor.live : NowColor.accent))
                     .tag(item.id)
                 }
             }
@@ -49,7 +49,7 @@ struct MomentsMapView: View {
         .safeAreaInset(edge: .bottom) {
             if let id = selectedId, let item = items.first(where: { $0.id == id }) {
                 NavigationLink(value: item.id) {
-                    MomentCard(item: item, now: now)
+                    MomentRow(item: item, now: now)
                 }
                 .buttonStyle(.plain)
                 .padding(PerklyDesign.Spacing.md)

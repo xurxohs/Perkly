@@ -15,7 +15,7 @@ struct LoginView: View {
             Form {
                 Section {
                     Text("Один аккаунт для Perkly и Perkly Now.")
-                        .foregroundStyle(Color.perklyTextSecondary)
+                        .foregroundStyle(NowColor.textSecondary)
                 }
                 Section {
                     if isRegistering {
@@ -32,7 +32,7 @@ struct LoginView: View {
                 }
                 if let error = auth.errorMessage {
                     Section {
-                        Text(error).foregroundStyle(Color.perklyRed)
+                        Text(error).foregroundStyle(NowColor.live)
                     }
                 }
                 Section {

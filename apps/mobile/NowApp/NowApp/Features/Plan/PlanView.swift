@@ -27,16 +27,18 @@ struct PlanView: View {
                     description: Text("Нажмите «Добавить в план» на карточке события.")
                 )
             } else {
-                List(items) { item in
-                    NavigationLink(value: item.id) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(item.title).font(.headline)
-                            Text(item.timing?.badge(now: .now) ?? "")
-                                .font(.subheadline)
-                                .foregroundStyle(Color.perklyTextSecondary)
+                ScrollView {
+                    LazyVStack(spacing: PerklyDesign.Spacing.sm) {
+                        ForEach(items) { item in
+                            NavigationLink(value: item.id) {
+                                MomentRow(item: item, now: .now)
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
+                    .padding(PerklyDesign.Spacing.md)
                 }
+                .background(NowColor.background.ignoresSafeArea())
                 .refreshable { await load() }
             }
         }
