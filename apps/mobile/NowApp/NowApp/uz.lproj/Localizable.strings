@@ -1,0 +1,14 @@
+/* Ошибки сети: скопировано из Perkly iOS (uz.lproj). */
+"common.cancel" = "Bekor qilish";
+"api.error.invalid_url" = "URL notoʻgʻri";
+"api.error.invalid_request_body" = "Soʻrov maʼlumotlari notoʻgʻri";
+"api.error.no_data" = "Maʼlumot yoʻq";
+"api.error.decoding" = "Maʼlumotni oʻqish xatosi: %@";
+"api.error.rate_limited" = "Soʻrovlar juda koʻp. Biroz kutib, qayta urinib koʻring.";
+"api.error.service_unavailable" = "Xizmat vaqtincha mavjud emas. Keyinroq urinib koʻring.";
+"api.error.offline" = "Internetga ulanish yoʻq";
+"api.error.cannot_connect" = "Xizmatga ulanib boʻlmadi";
+"api.error.request_failed" = "Soʻrovni bajarib boʻlmadi. Qayta urinib koʻring.";
+"api.error.request_failed_short" = "Soʻrovni bajarib boʻlmadi";
+"api.error.timeout" = "Server juda sekin javob bermoqda. Qayta urinib koʻring.";
+"api.error.unauthorized" = "Hisobga kirish talab qilinadi";

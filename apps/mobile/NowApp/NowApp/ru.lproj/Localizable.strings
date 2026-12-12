@@ -1,0 +1,14 @@
+/* Ошибки сети: скопировано из Perkly iOS (ru.lproj). */
+"common.cancel" = "Отмена";
+"api.error.invalid_url" = "Неверный URL";
+"api.error.invalid_request_body" = "Некорректное тело запроса";
+"api.error.no_data" = "Нет данных";
+"api.error.decoding" = "Ошибка декодирования: %@";
+"api.error.rate_limited" = "Слишком много запросов. Подождите немного и попробуйте снова.";
+"api.error.service_unavailable" = "Сервис временно недоступен. Попробуйте позже.";
+"api.error.offline" = "Нет подключения к интернету";
+"api.error.cannot_connect" = "Не удалось подключиться к сервису";
+"api.error.request_failed" = "Не удалось выполнить запрос. Попробуйте снова.";
+"api.error.request_failed_short" = "Не удалось выполнить запрос";
+"api.error.timeout" = "Сервер отвечает слишком долго. Попробуйте снова.";
+"api.error.unauthorized" = "Необходима авторизация";
