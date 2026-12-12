@@ -1,4 +1,4 @@
-// Карта моментов рядом. Показывает события текущего окна, у которых есть координаты.
+// Карта моментов рядом. Показывает моменты выбранного окна, у которых есть координаты.
 import MapKit
 import SwiftUI
 
@@ -15,20 +15,20 @@ struct MomentsMapView: View {
 
     var body: some View {
         let now = Date()
-        let items = model.visibleEvents(now: now, location: location)
-            .filter { $0.latitude != nil && $0.longitude != nil }
+        let items = model.items.filter { $0.latitude != nil && $0.longitude != nil }
 
         Map(position: $position, selection: $selectedId) {
             UserAnnotation()
-            ForEach(items) { event in
-                if let lat = event.latitude, let lng = event.longitude {
+            ForEach(items) { item in
+                if let lat = item.latitude, let lng = item.longitude {
+                    let live = item.timing?.isLive(at: now) == true
                     Marker(
-                        event.title,
-                        systemImage: event.timing?.isLive(at: now) == true ? "flame.fill" : "sparkles",
+                        item.title,
+                        systemImage: item.kind == .deal ? "percent" : (live ? "flame.fill" : "sparkles"),
                         coordinate: CLLocationCoordinate2D(latitude: lat, longitude: lng)
                     )
-                    .tint(event.timing?.isLive(at: now) == true ? Color.perklyRed : Color.perklyPurple)
-                    .tag(event.id)
+                    .tint(item.kind == .deal ? Color.perklyGreen : (live ? Color.perklyRed : Color.perklyPurple))
+                    .tag(item.id)
                 }
             }
         }
@@ -47,9 +47,9 @@ struct MomentsMapView: View {
             .background(.ultraThinMaterial)
         }
         .safeAreaInset(edge: .bottom) {
-            if let id = selectedId, let event = items.first(where: { $0.id == id }) {
-                NavigationLink(value: event.id) {
-                    MomentCard(event: event, now: now, distance: location.distance(to: event))
+            if let id = selectedId, let item = items.first(where: { $0.id == id }) {
+                NavigationLink(value: item.id) {
+                    MomentCard(item: item, now: now)
                 }
                 .buttonStyle(.plain)
                 .padding(PerklyDesign.Spacing.md)
@@ -61,13 +61,13 @@ struct MomentsMapView: View {
         .navigationTitle("Карта")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(for: String.self) { id in
-            if let event = model.events.first(where: { $0.id == id }) {
-                MomentDetailView(event: event)
+            if let item = model.item(id: id) {
+                MomentDetailView(item: item)
             }
         }
-        .task {
+        .task(id: model.window) {
             location.requestIfNeeded()
-            if model.events.isEmpty { await model.load() }
+            await model.load(near: location.location)
         }
     }
 }

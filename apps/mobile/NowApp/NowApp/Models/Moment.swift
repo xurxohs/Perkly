@@ -1,5 +1,5 @@
-// «Момент» = событие, у которого известны начало и конец во времени.
-// Здесь вся логика «идёт сейчас», «через 40 мин» и окон ленты.
+// Окна ленты и подписи времени: «Идёт сейчас», «Через 40 мин».
+// Какие моменты попадают в окно, решает backend (GET /moments).
 import Foundation
 
 enum MomentWindow: String, CaseIterable, Identifiable {
@@ -23,11 +23,11 @@ enum MomentWindow: String, CaseIterable, Identifiable {
 struct MomentTiming {
     let start: Date
     let end: Date
+    /// false, если у события не указано время начала: тогда оно идёт весь день.
+    var timeKnown: Bool = true
 
     /// Если время окончания не указано, считаем, что момент длится 3 часа.
     static let defaultDuration: TimeInterval = 3 * 60 * 60
-    /// «Сейчас» = идёт или начнётся в ближайшие 3 часа.
-    static let upcomingHorizon: TimeInterval = 3 * 60 * 60
 
     func isLive(at now: Date) -> Bool {
         start <= now && now < end
@@ -37,60 +37,43 @@ struct MomentTiming {
         end <= now
     }
 
-    func matches(_ window: MomentWindow, now: Date, calendar: Calendar = .current) -> Bool {
-        guard !isOver(at: now) else { return false }
-        switch window {
-        case .now:
-            return isLive(at: now) || start.timeIntervalSince(now) <= Self.upcomingHorizon
-        case .today:
-            return isLive(at: now) || calendar.isDate(start, inSameDayAs: now)
-        case .tonight:
-            guard let evening = calendar.date(bySettingHour: 18, minute: 0, second: 0, of: now),
-                  let nightEnd = calendar.date(byAdding: .hour, value: 11, to: evening) else { return false }
-            // Пересекается с интервалом 18:00–05:00.
-            return start < nightEnd && end > evening
-        case .weekend:
-            // Текущие выходные (с этой минуты) или ближайшие следующие.
-            let range: DateInterval
-            if calendar.isDateInWeekend(now), let current = calendar.dateIntervalOfWeekend(containing: now) {
-                range = DateInterval(start: now, end: current.end)
-            } else if let next = calendar.nextWeekend(startingAfter: now, direction: .forward) {
-                range = next
-            } else {
-                return false
-            }
-            return start < range.end && end > range.start
-        }
-    }
-
     /// Короткая подпись для бейджа на карточке.
     func badge(now: Date) -> String {
         if isLive(at: now) {
+            guard timeKnown else { return "Сегодня" }
             let left = end.timeIntervalSince(now)
             return left < 60 * 60 ? "Идёт · ещё \(Int(left / 60)) мин" : "Идёт сейчас"
         }
         let until = start.timeIntervalSince(now)
-        if until < 60 * 60 {
+        if timeKnown, until < 60 * 60 {
             return "Через \(max(1, Int(until / 60))) мин"
         }
-        if until < 6 * 60 * 60 {
+        if timeKnown, until < 6 * 60 * 60 {
             return "Через \(Int(until / 3600)) ч"
         }
         let formatter = DateFormatter()
         formatter.locale = L10n.locale
-        formatter.dateFormat = Calendar.current.isDateInToday(start) ? "HH:mm" : "d MMM, HH:mm"
+        if timeKnown {
+            formatter.dateFormat = Calendar.current.isDateInToday(start) ? "HH:mm" : "d MMM, HH:mm"
+        } else {
+            formatter.dateFormat = "d MMM"
+        }
         return formatter.string(from: start)
     }
 }
 
 extension Event {
-    /// Начало: день из `date` плюс `startTime` ("19:00"). Без времени берём полдень.
+    /// Время события на клиенте (для «Моего плана»). Правила те же, что на backend:
+    /// день из `date` плюс `startTime`; "00:00" означает «время неизвестно» = весь день.
     var timing: MomentTiming? {
         guard let day = eventDate else { return nil }
         let calendar = Calendar.current
-        let start = Self.combine(day: day, time: startTime, calendar: calendar)
-            ?? calendar.date(bySettingHour: 12, minute: 0, second: 0, of: day)
-            ?? day
+        let dayStart = calendar.startOfDay(for: day)
+        guard let start = Self.combine(day: day, time: startTime, calendar: calendar),
+              start != dayStart else {
+            let end = calendar.date(byAdding: .day, value: 1, to: dayStart) ?? dayStart
+            return MomentTiming(start: dayStart, end: end, timeKnown: false)
+        }
         var end = endTime.flatMap { Self.combine(day: day, time: $0, calendar: calendar) }
             ?? start.addingTimeInterval(MomentTiming.defaultDuration)
         if end <= start {

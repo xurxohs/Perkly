@@ -2,14 +2,13 @@
 import SwiftUI
 
 struct MomentCard: View {
-    let event: Event
+    let item: MomentItem
     let now: Date
-    let distance: Double?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .topLeading) {
-                AsyncImage(url: RemoteImageURL.url(from: event.media?.preview16x9Url ?? event.imageUrl)) { phase in
+                AsyncImage(url: RemoteImageURL.url(from: item.imageUrl)) { phase in
                     if let image = phase.image {
                         image.resizable().scaledToFill()
                     } else {
@@ -20,34 +19,42 @@ struct MomentCard: View {
                 .frame(maxWidth: .infinity)
                 .clipped()
 
-                if let timing = event.timing {
-                    let live = timing.isLive(at: now)
-                    Text(timing.badge(now: now))
-                        .font(.caption.bold())
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(live ? Color.perklyRed : Color.black.opacity(0.6), in: Capsule())
-                        .foregroundStyle(.white)
-                        .padding(12)
+                HStack(spacing: 6) {
+                    if let timing = item.timing {
+                        let live = timing.isLive(at: now)
+                        Text(timing.badge(now: now))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(live ? Color.perklyRed : Color.black.opacity(0.6), in: Capsule())
+                    }
+                    if item.kind == .deal {
+                        Text(item.priceText ?? "Скидка")
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .background(Color.perklyGreen, in: Capsule())
+                    }
                 }
+                .font(.caption.bold())
+                .foregroundStyle(.white)
+                .padding(12)
             }
 
             VStack(alignment: .leading, spacing: 6) {
-                Text(event.category.uppercased())
+                Text(item.category.uppercased())
                     .font(.caption2.bold())
                     .foregroundStyle(Color.perklyPurple)
-                Text(event.title)
+                Text(item.title)
                     .font(.headline)
                     .foregroundStyle(Color.perklyTextPrimary)
                     .lineLimit(2)
                 HStack(spacing: 6) {
                     Image(systemName: "mappin.and.ellipse")
-                    Text(event.location).lineLimit(1)
-                    if let distance {
+                    Text(item.location ?? item.address ?? "Ташкент").lineLimit(1)
+                    if let distance = item.distanceMeters {
                         Text("· \(Self.format(distance: distance))")
                     }
                     Spacer(minLength: 0)
-                    if let price = event.priceText, !price.isEmpty {
+                    if item.kind == .event, let price = item.priceText, !price.isEmpty {
                         Text(price).bold()
                     }
                 }

@@ -8,11 +8,10 @@ struct NowFeedView: View {
     var body: some View {
         // Перерисовываем раз в минуту, чтобы бейджи «через 40 мин» не устаревали.
         TimelineView(.periodic(from: .now, by: 60)) { context in
-            let items = model.visibleEvents(now: context.date, location: location)
             ScrollView {
                 LazyVStack(spacing: PerklyDesign.Spacing.md) {
                     windowPicker
-                    content(items: items, now: context.date)
+                    content(now: context.date)
                 }
                 .padding(.horizontal, PerklyDesign.Spacing.md)
                 .padding(.bottom, PerklyDesign.Spacing.xl)
@@ -21,14 +20,18 @@ struct NowFeedView: View {
         .background(Color.perklyDark.ignoresSafeArea())
         .navigationTitle("Что происходит")
         .navigationDestination(for: String.self) { id in
-            if let event = model.events.first(where: { $0.id == id }) {
-                MomentDetailView(event: event)
+            if let item = model.item(id: id) {
+                MomentDetailView(item: item)
             }
         }
-        .refreshable { await model.load() }
-        .task {
+        .refreshable { await model.load(near: location.location) }
+        .task(id: model.window) {
             location.requestIfNeeded()
-            if model.events.isEmpty { await model.load() }
+            await model.load(near: location.location)
+        }
+        .onChange(of: location.location == nil) { _, _ in
+            // Первая локация пришла: обновим расстояния и радиус.
+            Task { await model.load(near: location.location) }
         }
     }
 
@@ -56,27 +59,27 @@ struct NowFeedView: View {
     }
 
     @ViewBuilder
-    private func content(items: [Event], now: Date) -> some View {
-        if model.isLoading && model.events.isEmpty {
+    private func content(now: Date) -> some View {
+        if model.isLoading && model.items.isEmpty {
             ProgressView().padding(.top, 60)
-        } else if let error = model.errorMessage, model.events.isEmpty {
+        } else if let error = model.errorMessage, model.items.isEmpty {
             ContentUnavailableView {
                 Label("Не удалось загрузить", systemImage: "wifi.exclamationmark")
             } description: {
                 Text(error)
             } actions: {
-                Button("Повторить") { Task { await model.load() } }
+                Button("Повторить") { Task { await model.load(near: location.location) } }
             }
-        } else if items.isEmpty {
+        } else if model.items.isEmpty {
             ContentUnavailableView(
                 "Пока пусто",
                 systemImage: "moon.zzz",
                 description: Text("В этом окне ничего не нашлось. Загляните в «Сегодня» или «Выходные».")
             )
         } else {
-            ForEach(items) { event in
-                NavigationLink(value: event.id) {
-                    MomentCard(event: event, now: now, distance: location.distance(to: event))
+            ForEach(model.items) { item in
+                NavigationLink(value: item.id) {
+                    MomentCard(item: item, now: now)
                 }
                 .buttonStyle(.plain)
             }

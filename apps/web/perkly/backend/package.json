@@ -15,6 +15,7 @@
     "start:prod": "node dist/src/main",
     "migrate:data": "node scripts/migrate-data.js",
     "catalog:demo": "ts-node scripts/seed-demo-catalog.ts",
+    "now:demo": "ts-node scripts/seed-now-demo.ts",
     "catalog:demo:remove": "ts-node scripts/remove-demo-catalog.ts",
     "wallet:csr": "bash scripts/setup-wallet-certs.sh csr",
     "wallet:setup": "bash scripts/setup-wallet-certs.sh setup",
