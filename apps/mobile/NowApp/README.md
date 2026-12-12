@@ -15,6 +15,23 @@ open NowApp.xcodeproj
 
 `NowApp.xcodeproj` генерируется из `project.yml` и в git не хранится.
 
+## Локальный сервер с демо-данными
+
+```bash
+# backend: своя локальная база, например perkly_now_demo
+cd apps/web/perkly/backend
+export DATABASE_URL=postgresql://perkly:perkly@localhost:5432/perkly_now_demo NODE_ENV=development
+npx prisma migrate deploy
+ALLOW_LOCAL_SEED=true npm run now:demo          # события, вечеринки и скидки в Ташкенте
+MOMENTS_INCLUDE_DEMO=true PORT=3011 HOST=0.0.0.0 npm run start:dev
+
+# приложение, смотрящее на этот сервер
+cd apps/mobile/NowApp && xcodegen generate
+xcodebuild ... NOW_API_BASE_URL=http://$(scutil --get LocalHostName).local:3011
+```
+
+В Debug-сборке адрес сервера можно поменять и в приложении: «Профиль» → «Сервер». Демо-данные удаляются командой `npm run now:demo -- --remove`.
+
 ## Структура
 
 - `NowApp/App/` — точка входа и вкладки.

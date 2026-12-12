@@ -19,6 +19,9 @@ settings:
     MARKETING_VERSION: "0.1"
     INFOPLIST_KEY_CFBundleDisplayName: "Perkly Now"
     INFOPLIST_KEY_LSApplicationCategoryType: "public.app-category.lifestyle"
+    # Пусто = боевой https://perkly.uz/api. Для локального backend:
+    #   xcodebuild ... NOW_API_BASE_URL=http://my-mac.local:3011
+    NOW_API_BASE_URL: ""
 
 targets:
   NowApp:
@@ -41,3 +44,10 @@ targets:
           PRODUCT_BUNDLE_IDENTIFIER: com.perkly.now.dev
         Release:
           PRODUCT_BUNDLE_IDENTIFIER: com.perkly.now
+    info:
+      path: NowApp/Info.plist
+      properties:
+        NowAPIBaseURL: "$(NOW_API_BASE_URL)"
+        NSLocalNetworkUsageDescription: "Нужно для подключения к локальному серверу разработки."
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true

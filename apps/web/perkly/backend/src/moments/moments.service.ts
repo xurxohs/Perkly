@@ -190,7 +190,10 @@ export class MomentsService {
     const offers = await this.prisma.offer.findMany({
       where: {
         isActive: true,
-        isDemo: false,
+        // Демо-скидки (scripts/seed-now-demo.ts) видны только локально.
+        ...(process.env.MOMENTS_INCLUDE_DEMO === 'true'
+          ? {}
+          : { isDemo: false }),
         moderationStatus: 'APPROVED',
         latitude: { not: null },
         longitude: { not: null },

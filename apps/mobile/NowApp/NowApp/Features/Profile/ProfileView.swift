@@ -5,6 +5,9 @@ struct ProfileView: View {
     @EnvironmentObject private var auth: AuthViewModel
     @EnvironmentObject private var appearance: AppAppearance
     @State private var showLogin = false
+    #if DEBUG
+    @AppStorage(Constants.apiBaseURLOverrideKey) private var serverOverride = ""
+    #endif
 
     var body: some View {
         Form {
@@ -30,6 +33,25 @@ struct ProfileView: View {
                     ForEach(PerklyLanguage.allCases) { Text($0.title).tag($0) }
                 }
             }
+
+            #if DEBUG
+            Section {
+                TextField("http://мой-mac.local:3011", text: $serverOverride)
+                    .keyboardType(.URL)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                Text("Сейчас: \(Constants.apiBaseURL)")
+                    .font(.footnote)
+                    .foregroundStyle(Color.perklyTextSecondary)
+                if !serverOverride.isEmpty {
+                    Button("Вернуть perkly.uz") { serverOverride = "" }
+                }
+            } header: {
+                Text("Сервер (только для разработки)")
+            } footer: {
+                Text("После смены сервера потяните ленту вниз, чтобы обновить.")
+            }
+            #endif
 
             Section {
                 Text("Город: Ташкент")
