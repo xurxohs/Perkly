@@ -1,0 +1,21 @@
+services:
+  bot:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./data:/data
+      - ./cookies.txt:/cookies.txt:ro   # удалите строку, если cookies не нужны
+    depends_on:
+      - bot-api
+
+  # Свой сервер Bot API: файлы до 2 ГБ вместо 50 МБ.
+  # Нужны TELEGRAM_API_ID и TELEGRAM_API_HASH с https://my.telegram.org
+  bot-api:
+    image: aiogram/telegram-bot-api:latest
+    restart: unless-stopped
+    environment:
+      TELEGRAM_API_ID: ${TELEGRAM_API_ID}
+      TELEGRAM_API_HASH: ${TELEGRAM_API_HASH}
+    volumes:
+      - ./bot-api-data:/var/lib/telegram-bot-api
